@@ -244,6 +244,28 @@ circle.bub:focus{outline:none;stroke:#1B2430}
   .scale button[aria-pressed="true"]{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 
+/* questions types et pré-notation */
+.qz{margin-bottom:14px}
+.qz-legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.78rem;color:var(--muted);margin-bottom:4px}
+.qtag{display:inline-block;flex:none;font-size:.64rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em;padding:2px 6px;border-radius:3px;margin-top:2px;white-space:nowrap}
+.qtag.ask{background:var(--accent-soft);color:var(--accent)}.qtag.obs{background:var(--warn-soft);color:var(--warn)}.qtag.file{background:var(--fav-soft);color:var(--fav)}
+.qz-sec{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}
+.qz-h{display:flex;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;align-items:baseline}
+.qz-h b{font-size:.95rem}
+.qz-h>span{font-size:.78rem;color:var(--muted)}
+.qz-n{font-size:.8rem;color:var(--muted);margin:4px 0 0}
+.qz-i{padding:9px 0;border-top:1px dashed var(--line)}
+.qz-h+.qz-i,.qz-sec>.qz-n+.qz-i{border-top:0}
+.qz-p{display:flex;gap:8px;align-items:flex-start;font-size:.9rem;font-weight:500}
+.qz-o{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.qz-o button{border:1px solid var(--line-strong);background:var(--surface);border-radius:4px;padding:4px 9px;font:inherit;font-size:.8rem;cursor:pointer;text-align:left;line-height:1.35;color:var(--ink);max-width:100%}
+.qz-o button i{font-style:normal;font-size:.68rem;color:var(--muted);font-weight:600;margin-left:6px;white-space:nowrap}
+.qz-o button:hover{border-color:var(--accent)}
+.qz-o button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.qz-o button[aria-pressed="true"] i{color:rgba(255,255,255,.82)}
+.qz-f{font-size:.74rem;color:var(--muted);margin-top:5px}
+.scale button.sug{background:var(--accent-soft);border-color:#9DB9D6;color:var(--accent)}
+
 a.inl,a.inl:visited,a.inl:hover,a.inl:focus{color:inherit;text-decoration:none;background:none;border:0}
 details.refs{font-size:.78rem;color:var(--muted);margin-top:8px}
 details.refs summary{cursor:pointer}
@@ -262,7 +284,7 @@ details.refs summary{cursor:pointer}
 <body>
 <header class="topbar">
   <div class="brand">Oral 2027<small>Préparation aux admissions sur titre en école de management</small></div>
-  <div class="upd">© Thomas Hossen – Version du 4 novembre 2026</div>
+  <div class="upd">© Thomas Hossen – Version du 2 décembre 2026</div>
 </header>
 <div class="layout">
 <nav class="side" aria-label="Sections">
@@ -791,10 +813,11 @@ details.refs summary{cursor:pointer}
 <!-- ============ GRILLE ============ -->
 <section data-view="grille">
   <h2 class="title">Grille de simulation 2027</h2>
-  <p class="lede">Chaque grille traduit en critères observables les qualités attendues à l’oral de l’école, avec un bloc dédié aux scénarios pour SKEMA. Ce sont des outils d’entraînement conçus pour la préparation, pas des documents des écoles.</p>
+  <p class="lede">Chaque grille traduit en critères observables les qualités attendues à l’oral de l’école, avec un bloc dédié aux scénarios pour SKEMA. Des questions types, rangées dans l’ordre de l’entretien, pré-remplissent la grille à partir des réponses observées. Ce sont des outils d’entraînement conçus pour la préparation, pas des documents des écoles.</p>
   <div class="seg noprint" role="group" aria-label="École" id="schoolSeg"></div>
   <div class="chrono noprint" id="gridChrono"></div>
   <div class="card noprint" id="live" style="margin-bottom:14px"></div>
+  <div class="card noprint qz" id="qz"></div>
   <div class="sheet" id="sheet">
     <div class="sheet-head">
       <div><label class="f" for="gCand">Candidat</label><input type="text" id="gCand" autocomplete="off"></div>
@@ -806,7 +829,7 @@ details.refs summary{cursor:pointer}
     <div id="blocs"></div>
     <div class="verdict">
       <div class="bigscore"><div><span class="n" id="gNote">–</span><span class="muted"> /20 calculée</span></div><div class="d" id="gDecision">Aucun item noté</div>
-        <div style="margin-left:auto;min-width:170px"><label class="f" for="gOverride">Note retenue par le jury</label><input type="number" id="gOverride" min="0" max="20" step="0.5"></div></div>
+        <div style="margin-left:auto;min-width:170px"><label class="f" for="gOverride">Note retenue par le jury</label><input type="number" id="gOverride" min="0" max="20" step="1" inputmode="numeric"></div></div>
       <div class="ruler empty" id="ruler"></div>
       <p class="xs muted" id="rulerNote" style="margin:0"></p>
     </div>
@@ -1504,9 +1527,112 @@ const SK_BANDS=[{l:"Défavorable",a:0,b:4.5,r:"0 à 4"},{l:"Réservé",a:4.5,b:7
 const GEN_BANDS=[{l:"Insuffisant",a:0,b:8,r:"0"},{l:"Fragile",a:8,b:10,r:"8"},{l:"Correct",a:10,b:13,r:"10"},{l:"Bon",a:13,b:16,r:"13"},{l:"Très bon",a:16,b:20.01,r:"16"}];
 const BAND_COLORS=["var(--defav-soft)","var(--defav-soft)","var(--soft)","var(--surface)","var(--soft)","var(--fav-soft)","var(--fav-soft)"];
 let G=null,gChrono=null;
-function blankGrid(school){return{id:null,school,cand:"",date:new Date().toISOString().slice(0,10),jury:"",scores:{},checks:{},c:{fort:"",ent:"",dev:"",gom:"",app:""},override:""}}
+/* ---------- questions types et pré-notation ---------- */
+const QZ={
+ skema:[
+  {ph:0,h:"Phase 1 · Présentation du CV projectif",items:[
+   {id:"s1",ty:"obs",s:"présentation du CV",q:"Présentation orale du CV projectif",t:["0-0","0-3"],o:[["Naturelle et vivante, tenue en trois minutes",6],["Claire mais un peu scolaire",4],["Récitée ou trop longue",2],["Confuse, sans fil conducteur",0]]},
+   {id:"s2",ty:"file",s:"document",q:"Le document : précision, deux couleurs, projection jusqu’en 2037",n:"La liste « Le CV projectif est-il dans les normes ? », sous la grille, détaille les points à vérifier.",t:["0-2"],o:[["Précis, soigné, projection complète et crédible",6],["Correct, projection partielle",4],["Standard, peu de projectif",2],["Hors normes : plus d’une page, dates incohérentes",0]]},
+   {id:"s3",ty:"ask",s:"étape incertaine",q:"« Quelle étape de votre CV projectif est la plus incertaine, et comment la sécurisez-vous ? »",t:["1-1","4-1"],o:[["Identifie le risque et propose un plan B réaliste",6],["Réponse juste mais générique",4],["Ne voit aucune incertitude",1],["Se contredit avec son CV",0]]},
+   {id:"s4",ty:"ask",s:"premier employeur",q:"« Pourquoi ce premier employeur, et comment comptez-vous y entrer ? »",t:["4-2","3-2"],o:[["Choix argumenté, voie d’accès concrète (partenariat, alumni, stage)",6],["Choix plausible, voie d’accès floue",4],["Nom prestigieux sans justification",2],["Ne sait pas répondre",0]]}]},
+  {ph:1,h:"Phase 2 · Échange sur les deux scénarios",n:"Méthode attendue : qualifier, localiser, arbitrer, révéler. Tirez les scénarios dans le bloc « Conduire l’entretien en direct ».",items:[
+   {id:"s5",ty:"obs",s:"qualifier",q:"Qualifier : reformule le scénario, le date, repère des signaux faibles",t:["5-0"],o:[["Reformulation juste, signaux faibles cités",6],["Reformule sans signaux faibles",4],["Répète l’énoncé",2],["Contresens sur le scénario",0]]},
+   {id:"s6",ty:"obs",s:"localiser",q:"Localiser : situe l’impact sur une brique précise du CV",t:["5-1"],o:[["Brique précise, effet expliqué",6],["Brique citée, effet vague",4],["Réponse générale",2],["Aucun lien avec le CV",0]]},
+   {id:"s7",ty:"ask",s:"arbitrer",q:"« Concrètement, que changez-vous : un cours, un poste, un pays ? »",t:["5-2","1-0"],o:[["Arbitre et assume un choix concret",6],["Choix esquissé, peu argumenté",4],["Liste des options sans choisir",2],["Refuse de trancher",0]]},
+   {id:"s8",ty:"obs",s:"révéler",q:"Révéler : revient à ses invariants",t:["5-3"],o:[["Invariants clairs, qui résistent au choc",6],["Invariants évoqués",4],["Change de projet sans fil rouge",2],["Abandonne son projet",0]]},
+   {id:"s9",ty:"obs",s:"scénario favorable",q:"Scénario favorable",t:["5-4","3-1"],o:[["Élargit son ambition, garde le sens éthique",6],["Se contente d’accélérer son plan",3],["Opportunisme sans limite",1]]},
+   {id:"s10",ty:"obs",s:"scénario défavorable",q:"Scénario défavorable",t:["5-5"],o:[["Adapte son plan, sans déni ni renoncement",6],["S’adapte avec hésitation",4],["Minimise le risque",2],["Abandonne tout",0]]},
+   {id:"s11",ty:"ask",s:"objection",q:"Relance du jury : « Et si votre hypothèse était fausse ? »",t:["1-3"],o:[["Écoute, argumente, ajuste",6],["Cède sans argumenter",3],["Se braque",1],["Se déstabilise",0]]},
+   {id:"s12",ty:"obs",s:"faits et sources",q:"Faits et sources mobilisés pendant l’échange",t:["1-2"],o:[["Faits datés et sourcés",6],["Quelques faits justes",4],["Affirmations générales",2],["Erreurs ou rumeurs",0]]}]},
+  {ph:2,h:"Phase 3 · Discussion ouverte",items:[
+   {id:"s13",ty:"ask",s:"pourquoi SKEMA",q:"« Pourquoi SKEMA, et pourquoi ce campus ? »",t:["4-3","4-0"],o:[["Arguments précis sur le PGE : parcours, campus, spécialisations",6],["Quelques éléments justes",4],["Générique : classement, réputation",2],["Ne connaît pas le programme",0]]},
+   {id:"s14",ty:"ask",s:"association",q:"« Quelle association rejoindriez-vous à SKEMA, et pour y faire quoi ? »",t:["2-1","3-3"],o:[["Projet précis, rôle envisagé, apport au collectif",6],["Idée sincère mais vague",4],["Réponse convenue",2],["Aucune idée",0]]},
+   {id:"s15",ty:"ask",s:"lecture récente",q:"« Qu’avez-vous lu ou vu récemment qui vous a marqué ? »",t:["2-0"],o:[["Référence précise, reliée à d’autres domaines",6],["Référence juste, peu exploitée",4],["Réponse banale",2],["Rien à citer",0]]},
+   {id:"s16",ty:"ask",s:"international",q:"« Quelle expérience internationale avez-vous vécue, ou prévoyez-vous ? »",t:["2-2"],o:[["Expérience vécue et projet concret à l’étranger",6],["Projet sincère, sans expérience",4],["Intérêt de principe",2],["Indifférence",0]]},
+   {id:"s17",ty:"ask",s:"échec",q:"« Parlez-nous d’un échec et de ce qu’il vous a appris. »",t:["3-0"],o:[["Échec réel, analyse lucide, changement concret",6],["Exemple honnête, analyse partielle",4],["Faux échec ou faute rejetée sur les autres",2],["Esquive la question",0]]},
+   {id:"s18",ty:"ask",s:"persévérance",q:"« Racontez un objectif que vous avez atteint grâce à votre persévérance. »",t:["2-3"],o:[["Effort durable, résultat concret",6],["Exemple correct",4],["Exemple faible",2],["Aucun exemple",0]]},
+   {id:"s19",ty:"obs",s:"langue",q:"Qualité de la langue sur l’ensemble de l’entretien",t:["0-1"],o:[["Précise et variée",6],["Correcte",4],["Approximative",2],["Confuse",0]]}]}
+ ],
+ emlyon:[
+  {ph:0,h:"Phase 1 · Pitch d’introduction",items:[
+   {id:"e1",ty:"ask",s:"pitch",q:"« Présentez-vous en une minute. »",t:["0-0"],o:[["Clair, personnel, donne envie d’en savoir plus",6],["Clair mais convenu",4],["Récité ou trop long",2],["Confus",0]]}]},
+  {ph:1,h:"Phase 2 · Échange autour des quatre cartes",n:"Le candidat tire une carte par catégorie et choisit l’ordre. Cochez carte par carte ; les cartes se tirent dans le bloc « Conduire l’entretien en direct ».",items:[
+   {id:"e2",ty:"obs",s:"carte Projet",q:"Carte Projet : la réponse",t:["1-0"],o:[["Projet clair et ouvert, relié à une majeure de M2",6],["Projet identifié, lien avec l’école vague",4],["Projet flou ou plaqué",2],["Aucun projet",0]]},
+   {id:"e3",ty:"ask",s:"relance Projet",q:"Relance : « Pourquoi ce choix plutôt qu’un autre ? »",t:["1-1"],o:[["Explique ses choix avec ses propres raisons",6],["Raisons justes mais générales",4],["Se réfugie dans le général",2],["Ne sait pas",0]]},
+   {id:"e4",ty:"obs",s:"carte Expérience",q:"Carte Expérience : la réponse",t:["2-0"],o:[["Recul : choix, erreurs, apprentissages",6],["Récit structuré, peu d’analyse",4],["Chronologie sans recul",2],["Hors sujet",0]]},
+   {id:"e5",ty:"ask",s:"relance Expérience",q:"Relance : « Concrètement, qu’avez-vous fait, et avec quel résultat ? »",t:["2-1"],o:[["Faits précis, résultat chiffré",6],["Quelques faits",4],["Reste abstrait",2],["Rien de concret",0]]},
+   {id:"e6",ty:"obs",s:"carte Créativité",q:"Carte Créativité : la réaction",t:["3-0"],o:[["Rebondit avec une idée originale",6],["Idée correcte, peu originale",4],["Hésite longuement",2],["Se fige",0]]},
+   {id:"e7",ty:"ask",s:"relance Créativité",q:"Relance : « Comment testeriez-vous cette idée dès le mois prochain ? »",t:["3-1"],o:[["Premier test ou prototype concret",6],["Étapes plausibles",4],["Reste au stade de l’idée",2],["Aucune piste",0]]},
+   {id:"e8",ty:"obs",s:"carte Personnalité",q:"Carte Personnalité : la réponse",t:["4-0"],o:[["Se connaît : forces, limites, manière de travailler",6],["Portrait juste mais attendu",4],["Portrait flatteur",2],["Esquive",0]]},
+   {id:"e9",ty:"ask",s:"singularité",q:"Relance : « Qu’est-ce qui vous distingue des autres candidats ? »",t:["4-1"],o:[["Singularité assumée et illustrée",6],["Trait sincère, peu illustré",4],["Réponse construite pour plaire",2],["Aucune réponse",0]]}]},
+  {ph:2,h:"Phase 3 · Approfondissement et question finale",items:[
+   {id:"e10",ty:"ask",s:"majeure de M2",q:"« Quelle majeure de M2 visez-vous, et qu’en attendez-vous ? »",t:["1-0","1-1"],o:[["Majeure choisie et justifiée par le projet",6],["Majeure citée, justification faible",4],["Hésite, sans critère",2],["Ne connaît pas les majeures",0]]},
+   {id:"e11",ty:"ask",s:"responsabilité",q:"« Racontez une situation où vous avez pris une responsabilité que personne ne vous demandait. »",t:["5-0"],o:[["Responsabilité réelle, exigence visible",6],["Exemple correct",4],["Exemple facile",2],["Aucun exemple",0]]},
+   {id:"e12",ty:"obs",s:"dialogue",q:"Qualité du dialogue sur l’ensemble de l’entretien",t:["5-1"],o:[["Vrai dialogue, rebondit sur les relances",6],["Écoute correcte",4],["Tendance au monologue",2],["Monologue",0]]},
+   {id:"e13",ty:"obs",s:"exigence",q:"Niveau d’exigence des réponses",t:["5-0"],o:[["Réponses engagées, positions assumées",6],["Réponses correctes",4],["Réponses faciles",2]]}]}
+ ],
+ edhec:[
+  {ph:0,h:"Phase 1 · Prise de parole avec mot imposé",items:[
+   {id:"d1",ty:"obs",s:"structure",q:"Structure de la prise de parole",t:["0-0"],o:[["Accroche, développement, chute, dans le temps",6],["Structure présente, fin approximative",4],["Se perd ou déborde",2],["Pas de structure",0]]},
+   {id:"d2",ty:"obs",s:"mot imposé",q:"Intégration du mot imposé",n:"Le mot se place une ou deux fois, ni au début ni à la fin.",t:["0-1"],o:[["Naturelle et créative",6],["Correcte",4],["Plaquée",2],["Mot oublié ou mal placé",0]]},
+   {id:"d3",ty:"obs",s:"présence",q:"Présence : voix, regard, posture",t:["0-2"],o:[["Très bonne",6],["Bonne",4],["Lecture ou posture fermée",2],["Problématique",0]]}]},
+  {ph:1,h:"Phase 2 · Épreuve collective",n:"Observez le candidat dans le groupe, pas la qualité de la décision finale.",items:[
+   {id:"d4",ty:"obs",s:"apports",q:"Apports sur le fond",t:["1-0"],o:[["Idées, chiffres et arbitrages utiles",6],["Quelques apports pertinents",4],["Interventions sans contenu",2],["Silence",0]]},
+   {id:"d5",ty:"obs",s:"place dans le groupe",q:"Place dans le groupe",t:["1-1"],o:[["Fait avancer sans écraser",6],["Présent, sans influence nette",4],["Domine ou s’efface",2],["Bloque le groupe",0]]},
+   {id:"d6",ty:"obs",s:"écoute",q:"Écoute et reformulation",t:["1-2"],o:[["Reformule et s’appuie sur les autres",6],["Écoute correcte",4],["Ignore les contributions",2]]},
+   {id:"d7",ty:"obs",s:"décision",q:"Contribution à la décision finale",t:["1-3"],o:[["Aide à converger dans le temps",6],["Suit la convergence",4],["Disperse le débat",2],["Bloque la décision",0]]}]},
+  {ph:2,h:"Phase 3 · Entretien individuel",items:[
+   {id:"d8",ty:"ask",s:"retour sur la phase 2",q:"« Comment avez-vous vécu la phase collective ? Quel rôle avez-vous tenu ? »",t:["2-0"],o:[["Analyse lucide : rôle, erreurs, ce qu’il referait",6],["Analyse honnête mais partielle",4],["Auto-justification",2],["Déni",0]]},
+   {id:"d9",ty:"ask",s:"ce qu’il changerait",q:"« Qu’auriez-vous fait différemment ? »",t:["2-0"],o:[["Piste concrète et crédible",6],["Piste vague",4],["Rien à changer",1]]},
+   {id:"d10",ty:"ask",s:"pourquoi l’EDHEC",q:"« Pourquoi l’EDHEC ? Quelle track et quel MSc visez-vous en M2 ? »",t:["2-1"],o:[["Track, MSc et immersion professionnelle argumentés",6],["Quelques éléments justes",4],["Motivation interchangeable",2],["Ne connaît pas le programme",0]]},
+   {id:"d11",ty:"ask",s:"cohérence du projet",q:"« Comment ce projet s’inscrit-il dans votre parcours ? »",t:["2-2"],o:[["Cohérence claire et assumée",6],["Cohérence partielle",4],["Peu de lien",2],["Aucun lien",0]]},
+   {id:"d12",ty:"ask",s:"engagement",q:"« Racontez un engagement dont vous êtes fier. »",t:["2-3"],o:[["Engagement réel, qui incarne ses valeurs",6],["Exemple sincère",4],["Valeurs récitées",2],["Aucun exemple",0]]},
+   {id:"d13",ty:"obs",s:"valeurs et comportement",q:"Cohérence entre les valeurs affichées et le comportement en phase 2",t:["2-3"],o:[["Cohérent",6],["En partie",3],["Contradictoire",1]]}]}
+ ],
+ escp:[
+  {ph:0,h:"Questionnaire et parcours",tm:"repère : 10 min",n:"Le jury part des réponses au questionnaire QEP et demande un exemple pour chacune.",items:[
+   {id:"c1",ty:"file",s:"questionnaire QEP",q:"Qualité du questionnaire QEP",t:["0-0"],o:[["Réponses sincères, chacune appuyée par un exemple",6],["Réponses correctes, exemples inégaux",4],["Réponses vagues",2],["Réponses embellies ou contradictoires",0]]},
+   {id:"c2",ty:"ask",s:"réalisation marquante",q:"« Revenons sur votre réalisation marquante : quel a été votre rôle exact, et quel résultat ? »",t:["1-0","0-0"],o:[["Approfondit avec des faits précis",6],["Développe correctement",4],["Reste en surface",2],["Semble découvrir sa propre réponse",0]]},
+   {id:"c3",ty:"ask",s:"expérience professionnelle",q:"« Qu’avez-vous appris en entreprise que l’école ne vous apprendra pas ? »",t:["1-0"],o:[["Apprentissage précis, illustré",6],["Réponse juste mais générale",4],["Réponse convenue",2],["Aucune réponse",0]]},
+   {id:"c4",ty:"obs",s:"cohérence",q:"Cohérence entre questionnaire, parcours et projet",t:["0-1"],o:[["Cohérent",6],["Quelques écarts, expliqués",4],["Contradictions",1]]}]},
+  {ph:0,h:"Bascule en anglais",tm:"repère : 5 min",n:"Le jury peut passer à l’anglais à tout moment, sans prévenir.",items:[
+   {id:"c5",ty:"ask",s:"présentation en anglais",q:"« Could you introduce yourself in English in one minute? »",t:["1-1"],o:[["Fluide, garde ses moyens",6],["Correct, quelques hésitations",4],["Se déstabilise",2],["Ne peut pas poursuivre",0]]},
+   {id:"c6",ty:"ask",s:"Europe en anglais",q:"« Why do you want to study on several European campuses? »",t:["1-2","1-1"],o:[["Choix de campus argumentés, intérêt réel pour l’Europe",6],["Intérêt sincère, peu précis",4],["L’Europe comme décor",2],["Aucune idée",0]]}]},
+  {ph:0,h:"Projet, Europe et culture",tm:"repère : 10 min",items:[
+   {id:"c7",ty:"ask",s:"campus et spécialisation",q:"« Quels campus et quelle spécialisation visez-vous ? »",t:["1-4","1-2"],o:[["Campus et spécialisation précis et justifiés",6],["Choix plausibles",4],["Projet flou",2],["Ne sait pas",0]]},
+   {id:"c8",ty:"ask",s:"actualité",q:"« Un sujet d’actualité européenne qui vous a marqué ? »",t:["1-3"],o:[["Analyse informée, mise en perspective",6],["Sujet juste, peu analysé",4],["Culture plaquée",2],["Aucun sujet",0]]},
+   {id:"c9",ty:"ask",s:"ce qui le fait vibrer",q:"« Qu’est-ce qui vous fait vibrer ? »",t:["1-5"],o:[["Passion ou engagement incarné",6],["Réponse sincère",4],["Réponse terne",2]]},
+   {id:"c10",ty:"ask",s:"plan B",q:"« Et si ce projet échouait ? »",t:["1-4","0-1"],o:[["Alternative cohérente avec le projet",6],["Alternative vague",4],["Aucune alternative",1]]}]}
+ ]
+};
+const QZ_TAG={ask:"À demander",obs:"À observer",file:"Dossier"};
+const qzList=()=>(QZ[G.school]||[]).flatMap(s=>s.items);
+function sugOf(k){const v=[];qzList().forEach(q=>{const a=G.ans&&G.ans[q.id];if(a!=null&&q.t.includes(k)){const l=q.o[a]&&q.o[a][1];if(l!=null)v.push(l)}});return v.length?v.reduce((a,b)=>a+b,0)/v.length:null}
+function eff(k){return G.scores[k]!=null?G.scores[k]:sugOf(k)}
+const effR=k=>{const v=eff(k);return v==null?null:Math.round(v)};
+function gridKeys(){const o=[];SCHOOLS[G.school].blocs.forEach((b,bi)=>b.items.forEach((_,ii)=>o.push(bi+"-"+ii)));return o}
+function itemLabel(k){const [bi,ii]=k.split("-").map(Number);const b=SCHOOLS[G.school].blocs[bi];return b&&b.items[ii]?b.items[ii][0]:k}
+function renderQz(){
+  const box=$("#qz");if(!box)return;if(!G.ans)G.ans={};
+  const S=SCHOOLS[G.school],secs=QZ[G.school]||[];let acc=0;const st=S.phases.map(p=>{const a=acc;acc+=p.min;return a});
+  box.innerHTML=`<h4 style="margin-top:0">Questions types et pré-notation</h4><p class="small muted" style="margin:0 0 8px">Les questions suivent le déroulé de l’entretien. Cochez la réponse observée : chaque réponse propose un niveau aux items de la grille qu’elle alimente, et la grille affiche la moyenne des suggestions. Un niveau choisi à la main dans la grille l’emporte toujours ; recliquez dessus pour revenir à la suggestion.</p>
+  <div class="qz-legend"><span><span class="qtag ask">À demander</span> question à poser</span><span><span class="qtag obs">À observer</span> comportement à noter</span><span><span class="qtag file">Dossier</span> élément lu dans le support</span></div>`+
+  secs.map((s,si)=>{const ph=S.phases[s.ph];const time=s.tm||(ph?`${st[s.ph]}–${st[s.ph]+ph.min} min`:"");
+    return `<div class="qz-sec"><div class="qz-h"><b>${esc(s.h)}</b><span>${time?esc(time)+" · ":""}<span data-qzc="${si}"></span></span></div>${s.n?`<p class="qz-n">${esc(s.n)}</p>`:""}${s.items.map(q=>`<div class="qz-i"><div class="qz-p"><span class="qtag ${q.ty}">${QZ_TAG[q.ty]}</span><span>${esc(q.q)}</span></div>${q.n?`<p class="qz-n">${esc(q.n)}</p>`:""}<div class="qz-o">${q.o.map((o,i)=>`<button type="button" data-qz="${q.id}" data-i="${i}" aria-pressed="${G.ans[q.id]===i}">${esc(o[0])}<i>${o[1]==null?"ne compte pas":LEVELS[o[1]]}</i></button>`).join("")}</div><div class="qz-f">Alimente : ${q.t.map(k=>esc(itemLabel(k))).join(" · ")}</div></div>`).join("")}</div>`}).join("");
+  $$("[data-qz]",box).forEach(b=>b.onclick=()=>{const id=b.dataset.qz,i=+b.dataset.i;if(G.ans[id]===i)delete G.ans[id];else G.ans[id]=i;$$(`[data-qz="${id}"]`,box).forEach(x=>x.setAttribute("aria-pressed",G.ans[id]===+x.dataset.i));compute()});
+  qzCounts();
+}
+function qzCounts(){(QZ[G.school]||[]).forEach((s,si)=>{const e=$(`[data-qzc="${si}"]`);if(e)e.textContent=`${s.items.filter(q=>G.ans&&G.ans[q.id]!=null&&q.o[G.ans[q.id]]).length}/${s.items.length} cochées`})}
+function paintItems(){
+  gridKeys().forEach(k=>{const man=G.scores[k],sg=sugOf(k);const near=man==null&&sg!=null?Math.round(sg):null;
+    $$(`#blocs button[data-k="${k}"]`).forEach(x=>{const v=+x.dataset.v;x.setAttribute("aria-pressed",man===v);x.classList.toggle("sug",near===v)});
+    const l=$(`[data-lvl="${k}"]`);if(l)l.textContent=man!=null?LEVELS[man]:near!=null?"Suggéré : "+LEVELS[near]:""});
+  qzCounts();
+}
+
+function blankGrid(school){return{id:null,school,cand:"",date:new Date().toISOString().slice(0,10),jury:"",scores:{},ans:{},checks:{},c:{fort:"",ent:"",dev:"",gom:"",app:""},override:""}}
 function renderGrid(){
-  const S=SCHOOLS[G.school];
+  const S=SCHOOLS[G.school];if(!G.ans)G.ans={};
   $("#schoolSeg").innerHTML=Object.entries(SCHOOLS).map(([k,s])=>`<button data-k="${k}" aria-pressed="${G.school===k}">${s.name}</button>`).join("");
   $$("#schoolSeg button").forEach(b=>b.onclick=()=>{if(G.school===b.dataset.k)return;const keep={cand:G.cand,date:G.date,jury:G.jury};G=blankGrid(b.dataset.k);Object.assign(G,keep);renderGrid()});
   if(gChrono)gChrono.stop();gChrono=Chrono($("#gridChrono"),S.phases);
@@ -1521,14 +1647,15 @@ function renderGrid(){
   $("#gOverride").value=G.override;
   const bands=S.bands?SK_BANDS:GEN_BANDS;
   $("#ruler").innerHTML=bands.map((b,i)=>`<div class="band" style="flex:${(Math.min(b.b,20)-b.a)};background:${S.bands?BAND_COLORS[i]:"var(--surface)"}">${esc(b.l)}<small>${b.r}</small></div>`).join("")+`<div class="marker" id="marker"></div>`;
-  $("#rulerNote").textContent=S.bands?"Échelle de décision en sept niveaux. « Neutre » vaut 10 : en simulation, obligez-vous à trancher.":"Repères indicatifs pour la simulation : cette école ne publie pas d’échelle de décision.";
-  compute();
+  $("#rulerNote").textContent=S.bands?"Échelle de décision en sept niveaux. « Neutre » vaut 10 : en simulation, obligez-vous à trancher. Les notes sont arrondies au point entier.":"Repères indicatifs pour la simulation : cette école ne publie pas d’échelle de décision. Les notes sont arrondies au point entier.";
+  renderQz();compute();
 }
-function computeNote(){const vals=Object.values(G.scores);if(!vals.length)return null;const avg=vals.reduce((a,b)=>a+b,0)/vals.length;return Math.round(avg/6*20*2)/2}
+function computeNote(){const vals=gridKeys().map(eff).filter(v=>v!=null);if(!vals.length)return null;const avg=vals.reduce((a,b)=>a+b,0)/vals.length;return Math.round(avg/6*20)}
 function compute(){
   const S=SCHOOLS[G.school];
-  S.blocs.forEach((b,bi)=>{const v=b.items.map((_,ii)=>G.scores[bi+"-"+ii]).filter(x=>x!=null);$(`[data-avg="${bi}"]`).textContent=v.length?`${v.length}/${b.items.length} notés · ${fr((v.reduce((a,c)=>a+c,0)/v.length/6*20).toFixed(1))}/20`:`0/${b.items.length} noté`});
-  const n=computeNote();const ov=G.override!==""&&!isNaN(+G.override)?+G.override:null;const shown=ov!=null?ov:n;
+  paintItems();
+  S.blocs.forEach((b,bi)=>{const v=b.items.map((_,ii)=>eff(bi+"-"+ii)).filter(x=>x!=null);$(`[data-avg="${bi}"]`).textContent=v.length?`${v.length}/${b.items.length} notés · ${Math.round(v.reduce((a,c)=>a+c,0)/v.length/6*20)}/20`:`0/${b.items.length} noté`});
+  const n=computeNote();const ov=G.override!==""&&!isNaN(+G.override)?Math.max(0,Math.min(20,Math.round(+G.override))):null;const shown=ov!=null?ov:n;
   $("#gNote").textContent=n==null?"–":fr(n);
   const r=$("#ruler");
   if(shown==null){r.classList.add("empty");$("#gDecision").textContent="Aucun item noté";return}
@@ -1538,10 +1665,11 @@ function compute(){
 }
 ["gCand","gDate","gJury"].forEach(id=>$("#"+id).addEventListener("input",e=>{G[{gCand:"cand",gDate:"date",gJury:"jury"}[id]]=e.target.value}));
 $("#gOverride").addEventListener("input",e=>{G.override=e.target.value;compute()});
+$("#gOverride").addEventListener("change",e=>{const x=parseFloat(String(e.target.value).replace(",","."));G.override=isNaN(x)?"":String(Math.max(0,Math.min(20,Math.round(x))));e.target.value=G.override;compute()});
 const savedEvals=()=>store.get("oral2027-evals",[]).filter(e=>SCHOOLS[e.school]);
 function renderSaved(){
   const L=savedEvals();
-  $("#savedList").innerHTML=L.length?L.map(e=>`<li><span><b>${esc(e.cand||"Sans nom")}</b> · ${SCHOOLS[e.school].name} · ${esc(e.date)} · ${e.override!==""?esc(e.override):(e.note!=null?fr(e.note):"–")}/20</span><button class="btn" data-open="${e.id}">Ouvrir</button><button class="btn danger" data-del="${e.id}">Supprimer</button></li>`).join(""):`<li><span class="muted small">Aucune évaluation enregistrée. Notez un candidat puis cliquez sur « Enregistrer l’évaluation ».</span></li>`;
+  $("#savedList").innerHTML=L.length?L.map(e=>`<li><span><b>${esc(e.cand||"Sans nom")}</b> · ${SCHOOLS[e.school].name} · ${esc(e.date)} · ${e.override!==""&&!isNaN(+e.override)?Math.round(+e.override):(e.note!=null?Math.round(e.note):"–")}/20</span><button class="btn" data-open="${e.id}">Ouvrir</button><button class="btn danger" data-del="${e.id}">Supprimer</button></li>`).join(""):`<li><span class="muted small">Aucune évaluation enregistrée. Notez un candidat puis cliquez sur « Enregistrer l’évaluation ».</span></li>`;
   $$("[data-open]").forEach(b=>b.onclick=()=>{const e=savedEvals().find(x=>x.id===b.dataset.open);if(e){G=JSON.parse(JSON.stringify(e));renderGrid();scrollTo(0,0)}});
   $$("[data-del]").forEach(b=>b.onclick=()=>{store.set("oral2027-evals",store.get("oral2027-evals",[]).filter(x=>x.id!==b.dataset.del));renderSaved()});
 }
@@ -1554,7 +1682,9 @@ $("#gReset").onclick=()=>{G=blankGrid(G.school);renderGrid();$("#gMsg").textCont
 $("#gPrint").onclick=()=>{try{print()}catch(e){$("#gMsg").textContent="Impression indisponible ici : téléchargez la grille en texte."}};
 function gridText(){
   const S=SCHOOLS[G.school];const n=computeNote();let t=`GRILLE DE SIMULATION 2027 · ${S.name}\n${S.format}\nCandidat : ${G.cand}\nDate : ${G.date}\nJury : ${G.jury}\n\n`;
-  S.blocs.forEach((b,bi)=>{t+=`${b.t}\n`;b.items.forEach((it,ii)=>{const v=G.scores[bi+"-"+ii];t+=`  - ${it[0]} : ${v!=null?LEVELS[v]:"non noté"}\n`});t+="\n"});
+  S.blocs.forEach((b,bi)=>{t+=`${b.t}\n`;b.items.forEach((it,ii)=>{const k=bi+"-"+ii,v=effR(k);t+=`  - ${it[0]} : ${v!=null?LEVELS[v]+(G.scores[k]==null?" (suggéré par le questionnaire)":""):"non noté"}\n`});t+="\n"});
+  const qa=(QZ[G.school]||[]).map(sec=>{const its=sec.items.filter(q=>G.ans&&G.ans[q.id]!=null&&q.o[G.ans[q.id]]);return its.length?`${sec.h}\n`+its.map(q=>`  - ${q.s} : ${q.o[G.ans[q.id]][0]}`).join("\n")+"\n":""}).join("");
+  if(qa)t+=`RÉPONSES AU QUESTIONNAIRE\n${qa}\n`;
   t+=`Note calculée : ${n!=null?fr(n):"–"}/20\nNote retenue : ${G.override||"–"}\n\nSupport :\n`;S.checks.forEach((c,i)=>t+=`  [${G.checks[i]?"x":" "}] ${c[0]}\n`);
   t+=`\nPoints forts : ${G.c.fort}\nQualités à entretenir : ${G.c.ent}\nDomaines à développer : ${G.c.dev}\nTravers à gommer : ${G.c.gom}\nAppréciation : ${G.c.app}\n`;return t;
 }
@@ -1752,7 +1882,7 @@ addEventListener("hashchange",hideTip);
 /* ---------- commentaires automatiques ---------- */
 function genComments(){
   const S=SCHOOLS[G.school];const rated=[];
-  S.blocs.forEach((b,bi)=>b.items.forEach((it,ii)=>{const v=G.scores[bi+"-"+ii];if(v!=null)rated.push({b:b.t,want:it[0],avoid:it[1],v})}));
+  S.blocs.forEach((b,bi)=>b.items.forEach((it,ii)=>{const v=effR(bi+"-"+ii);if(v!=null)rated.push({b:b.t,want:it[0],avoid:it[1],v})}));
   if(!rated.length){$("#gMsg").textContent="Notez d’abord au moins quelques items.";return}
   const lc=s=>/^[A-ZÀ-Ý][a-zà-ÿ]/.test(s)?s.charAt(0).toLowerCase()+s.slice(1):s;
   const strong=rated.filter(r=>r.v>=5).sort((a,b)=>b.v-a.v),keep=rated.filter(r=>r.v===4),dev=rated.filter(r=>r.v<=3).sort((a,b)=>a.v-b.v),bad=rated.filter(r=>r.v<=1);
@@ -1760,13 +1890,13 @@ function genComments(){
   G.c.ent=keep.length?keep.slice(0,5).map(r=>"– "+r.want+" : acquis, à consolider").join("\n"):(strong.length?"– Garder le même niveau d’exigence sur les points forts lors de l’oral réel.":"");
   G.c.dev=dev.length?dev.slice(0,5).map(r=>"– Travailler : "+lc(r.want)).join("\n"):"Pas de faiblesse marquée : viser la régularité sur l’ensemble des items.";
   G.c.gom=bad.length?bad.slice(0,4).map(r=>"– Éviter : "+r.avoid).join("\n"):"Aucun travers rédhibitoire relevé.";
-  const blocs=S.blocs.map((b,bi)=>{const v=b.items.map((_,ii)=>G.scores[bi+"-"+ii]).filter(x=>x!=null);return v.length?{t:b.t,m:v.reduce((a,c)=>a+c,0)/v.length}:null}).filter(Boolean).sort((a,b)=>b.m-a.m);
-  const n=computeNote();const ov=G.override!==""&&!isNaN(+G.override)?+G.override:null;const shown=ov!=null?ov:n;
+  const blocs=S.blocs.map((b,bi)=>{const v=b.items.map((_,ii)=>eff(bi+"-"+ii)).filter(x=>x!=null);return v.length?{t:b.t,m:v.reduce((a,c)=>a+c,0)/v.length}:null}).filter(Boolean).sort((a,b)=>b.m-a.m);
+  const n=computeNote();const ov=G.override!==""&&!isNaN(+G.override)?Math.max(0,Math.min(20,Math.round(+G.override))):null;const shown=ov!=null?ov:n;
   const d=(S.bands?SK_BANDS:GEN_BANDS).find(b=>shown>=b.a&&shown<b.b);
   let app=`${G.cand||"Le candidat"} obtient ${fr(shown)}/20 (${d?d.l.toLowerCase():""}) sur ${rated.length} items notés.`;
   if(blocs.length){app+=` Bloc le plus solide : ${lc(blocs[0].t)}.`;if(blocs.length>1)app+=` Bloc le plus fragile : ${lc(blocs[blocs.length-1].t)}.`}
   if(dev.length)app+=` Priorité pour le prochain oral blanc : ${lc(dev[0].want)}.`;
-  if(G.school==="skema"){const sc=S.blocs.findIndex(b=>b.added);const v=sc>=0?S.blocs[sc].items.map((_,ii)=>G.scores[sc+"-"+ii]).filter(x=>x!=null):[];if(v.length){const m=v.reduce((a,c)=>a+c,0)/v.length;app+=m>=4.5?" L’épreuve des scénarios est bien maîtrisée.":m>=3?" L’épreuve des scénarios reste à automatiser : refaire deux tirages avec la méthode en quatre temps.":" L’épreuve des scénarios est le point faible : travailler la méthode Qualifier, Localiser, Arbitrer, Révéler."}}
+  if(G.school==="skema"){const sc=S.blocs.findIndex(b=>b.added);const v=sc>=0?S.blocs[sc].items.map((_,ii)=>eff(sc+"-"+ii)).filter(x=>x!=null):[];if(v.length){const m=v.reduce((a,c)=>a+c,0)/v.length;app+=m>=4.5?" L’épreuve des scénarios est bien maîtrisée.":m>=3?" L’épreuve des scénarios reste à automatiser : refaire deux tirages avec la méthode en quatre temps.":" L’épreuve des scénarios est le point faible : travailler la méthode Qualifier, Localiser, Arbitrer, Révéler."}}
   G.c.app=app;
   ["cFort:fort","cEnt:ent","cDev:dev","cGom:gom","cApp:app"].forEach(p=>{const[id,k]=p.split(":");$("#"+id).value=G.c[k]});
   $("#gMsg").textContent="Commentaires générés à partir des notes : relisez-les et personnalisez-les.";
@@ -1997,7 +2127,7 @@ function renderEsd(){
 }
 
 /* ---------- remise à zéro des notes ---------- */
-function resetNotes(){G.scores={};G.checks={};G.c={fort:"",ent:"",dev:"",gom:"",app:""};G.override="";renderGrid();$("#gMsg").textContent="Notes, cases et commentaires remis à zéro ; le candidat et le jury sont conservés."}
+function resetNotes(){G.scores={};G.ans={};G.checks={};G.c={fort:"",ent:"",dev:"",gom:"",app:""};G.override="";renderGrid();$("#gMsg").textContent="Notes, cases et commentaires remis à zéro ; le candidat et le jury sont conservés."}
 
 /* ---------- simulation de dossier ---------- */
 const SIM_SCHOOLS=["skema","emlyon","edhec","escp","essec","hec"];
@@ -4013,40 +4143,94 @@ function addThemeUI(){
 }
 new MutationObserver(addThemeUI).observe(document.body,{childList:true,subtree:true});
 
-/* export PDF : la grille sur une page, les commentaires détaillés sur la deuxième */
-const clean=t=>String(t||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/[–—]/g,"-").replace(/…/g,"...").replace(/\u202f|\u00a0/g," ").replace(/[^\x00-\xFF]/g,"");
+/* export PDF : synthèse, grille, réponses au questionnaire, support et commentaires */
+const clean=t=>String(t||"").replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/œ/g,"oe").replace(/Œ/g,"OE").replace(/[–—]/g,"-").replace(/…/g,"...").replace(/\u202f/g,"\u00a0").replace(/€/g,"EUR").replace(/[≥]/g,">=").replace(/[≤]/g,"<=").replace(/−/g,"-").replace(/[^\x00-\xFF]/g,"");
 async function buildPdf(){
   const {jsPDF}=window.jspdf;const doc=new jsPDF({unit:"mm",format:"a4"});
-  const S=SCHOOLS[G.school];const n=computeNote();const W=210,M=12;let y=M;
-  const items=[];S.blocs.forEach((b,bi)=>{items.push({h:b.t});b.items.forEach((it,ii)=>items.push({t:it[0],v:G.scores[bi+"-"+ii]}))});
-  /* page 1 : ajuste la taille de police pour tout faire tenir */
-  let fs=8.5;
-  const height=f=>{doc.setFontSize(f);let h=26;items.forEach(r=>{h+=r.h?f*0.55:doc.splitTextToSize(clean(r.t),118).length*f*0.42+1});h+=12+S.checks.length*f*0.45;return h};
-  while(height(fs)>285-M&&fs>5.5)fs-=0.25;
-  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(clean(`Grille de simulation 2027 - ${S.name}`),M,y+4);
-  doc.setFont("helvetica","normal");doc.setFontSize(8.5);y+=9;
-  doc.text(clean(`Candidat : ${G.cand||"-"}    Date : ${G.date||"-"}    Jury : ${G.jury||"-"}`),M,y);y+=4.5;
-  doc.text(clean(S.format),M,y);y+=4;
-  const ov=G.override!==""&&!isNaN(+G.override)?+G.override:null;
-  doc.setFont("helvetica","bold");doc.text(clean(`Note calculée : ${n!=null?fr(n):"-"}/20    Note retenue : ${ov!=null?fr(ov):"-"}/20`),M,y+1);y+=5;
-  doc.setDrawColor(200);doc.line(M,y,W-M,y);y+=3;
-  items.forEach(r=>{
-    if(r.h){doc.setFont("helvetica","bold");doc.setFontSize(fs+0.5);doc.setFillColor(232,238,245);doc.rect(M,y-fs*0.38,W-2*M,fs*0.5,"F");doc.text(clean(r.h),M+1,y);y+=fs*0.55;return}
-    doc.setFont("helvetica","normal");doc.setFontSize(fs);
-    const lines=doc.splitTextToSize(clean(r.t),118);doc.text(lines,M+1,y);
-    doc.setFont("helvetica","bold");doc.text(clean(r.v!=null?LEVELS[r.v]:"non noté"),M+124,y);
-    y+=lines.length*fs*0.42+1;
-  });
-  y+=2;doc.setFont("helvetica","bold");doc.setFontSize(fs+0.5);doc.text("Support",M,y);y+=fs*0.5;doc.setFont("helvetica","normal");doc.setFontSize(fs);
-  S.checks.forEach((c,i)=>{doc.text(clean(`[${G.checks[i]?"x":" "}] ${c[0]}`),M+1,y);y+=fs*0.45});
-  /* page 2 : commentaires */
-  doc.addPage();y=M;
-  doc.setFont("helvetica","bold");doc.setFontSize(13);doc.text(clean(`Commentaires détaillés - ${G.cand||"candidat"}`),M,y+4);y+=11;
-  const block=(t,txt)=>{doc.setFont("helvetica","bold");doc.setFontSize(10);doc.text(clean(t),M,y);y+=5;doc.setFont("helvetica","normal");doc.setFontSize(9.5);
-    const l=doc.splitTextToSize(clean(txt||"-"),W-2*M);l.forEach(x=>{if(y>285){doc.addPage();y=M}doc.text(x,M,y);y+=4.3});y+=3};
+  const S=SCHOOLS[G.school],n=computeNote(),ov=G.override!==""&&!isNaN(+G.override)?Math.max(0,Math.min(20,Math.round(+G.override))):null,shown=ov!=null?ov:n;
+  const bands=S.bands?SK_BANDS:GEN_BANDS,band=shown!=null?bands.find(b=>shown>=b.a&&shown<b.b):null;
+  const M=14,PW=210,R=PW-M,BOT=281,CW=PW-2*M,X_LV=150;
+  const INK=[27,36,48],SOFT=[91,101,117],FAINT=[139,148,162],RULE=[221,226,232],BG=[243,245,248],ACC=[14,74,123],WH=[255,255,255];
+  const GRN=[30,107,71],AMB=[138,90,0],RED=[161,42,47],GRN_S=[232,243,237],AMB_S=[255,245,219],RED_S=[248,234,234];
+  let y=M;
+  const font=(st,z,col)=>{doc.setFont("helvetica",st);doc.setFontSize(z);doc.setTextColor(...(col||INK))};
+  const W=s=>doc.getTextWidth(clean(s));
+  const fit=(s,w)=>{s=clean(s);if(doc.getTextWidth(s)<=w)return s;while(s.length>1&&doc.getTextWidth(s+"...")>w)s=s.slice(0,-1);return s.trimEnd()+"..."};
+  const need=h=>{if(y+h>BOT){doc.addPage();y=M+4}};
+  const fill=col=>doc.setFillColor(...col);
+  const rule=(x1,y1,x2,y2,col=RULE,w=0.25)=>{doc.setDrawColor(...col);doc.setLineWidth(w);doc.line(x1,y1,x2,y2)};
+  const section=(s,gap=6)=>{need(16);y+=gap;font("bold",8.2,ACC);doc.text(clean(s).toUpperCase(),M,y,{charSpace:0.35});y+=2.4;rule(M,y,R,y);y+=5.2};
+  const para=(s,z=9,st="normal",x=M,w=CW,col,lh)=>{font(st,z,col);lh=lh||z*0.43;doc.splitTextToSize(clean(s),w).forEach(l=>{need(lh);doc.text(l,x,y);y+=lh})};
+  const pill=(txt,x,yb,bg,fg,z=7,right=false)=>{font("bold",z,fg);const w=W(txt)+4.4,x0=right?x-w:x;fill(bg);doc.roundedRect(x0,yb-3.2,w,4.4,1.3,1.3,"F");doc.text(clean(txt),x0+2.2,yb);return w};
+  const lvCol=i=>i>=5?[GRN_S,GRN]:i>=3?[AMB_S,AMB]:[RED_S,RED];
+  const fmtDate=d=>d?new Date(d+"T12:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"}):"-";
+  const keys=gridKeys(),rated=keys.filter(k=>eff(k)!=null),fromQ=rated.filter(k=>G.scores[k]==null).length;
+  const qs=qzList(),ans=qs.filter(q=>G.ans&&G.ans[q.id]!=null&&q.o[G.ans[q.id]]),nChk=S.checks.filter((_,i)=>G.checks[i]).length;
+
+  /* en-tête */
+  font("bold",7.4,[176,138,79]);doc.text("ORAL 2027 · GRILLE DE SIMULATION",M,y,{charSpace:0.35});y+=6.6;
+  font("bold",16,INK);doc.text(clean(`Simulation d'oral - ${S.name}`),M,y);y+=3.6;
+  rule(M,y,R,y,ACC,0.7);y+=4.5;
+  /* fiche */
+  const by=y,BH=21.5;fill(BG);doc.roundedRect(M,by,CW,BH,2,2,"F");
+  const kv=(lab,val,x,yy,w)=>{font("normal",6.6,FAINT);doc.text(clean(lab).toUpperCase(),x,yy,{charSpace:0.25});let z=9;font("bold",z,INK);while(z>7.4&&W(val)>w){z-=0.4;font("bold",z,INK)}doc.text(fit(val,w),x,yy+4.3)};
+  kv("Candidat",G.cand||"-",M+4,by+5.6,56);kv("Date",fmtDate(G.date),M+66,by+5.6,46);kv("Jury",G.jury||"-",M+118,by+5.6,R-M-122);
+  kv("Format de l'épreuve",S.format,M+4,by+15,CW-8);
+  y=by+BH+4;
+  /* résultat */
+  const ry=y,RH=21.5,col=shown==null?SOFT:shown>=12.5?GRN:shown>=10?ACC:shown>=8?AMB:RED;
+  fill(col);doc.roundedRect(M,ry,58,RH,2,2,"F");
+  font("bold",21,WH);const big=shown==null?"-":fr(shown);doc.text(clean(big),M+5,ry+10.4);const bw=W(big);font("normal",10,WH);doc.text("/ 20",M+5+bw+1.6,ry+10.4);
+  font("bold",9.4,WH);doc.text(fit(band?band.l:"Aucun item noté",50),M+5,ry+15.8);
+  font("normal",6.8,WH);doc.text(clean(ov!=null?`note retenue par le jury (calculée : ${n!=null?fr(n):"-"})`:"note calculée sur les items notés"),M+5,ry+19.3);
+  const kx=M+62,kw=(CW-62-8)/3;
+  const kpi=(i,lab,val,sub)=>{const x=kx+i*(kw+4);fill(BG);doc.roundedRect(x,ry,kw,RH,2,2,"F");font("normal",6.6,FAINT);doc.text(clean(lab).toUpperCase(),x+3.6,ry+5.6,{charSpace:0.25});font("bold",13,INK);doc.text(clean(val),x+3.6,ry+12.6);font("normal",7.2,SOFT);doc.text(fit(sub,kw-7),x+3.6,ry+17.6)};
+  kpi(0,"Items notés",`${rated.length} / ${keys.length}`,fromQ?`dont ${fromQ} suggérés`:"notés par le jury");
+  kpi(1,"Questionnaire",`${ans.length} / ${qs.length}`,"réponses cochées");
+  kpi(2,G.school==="skema"?"CV projectif":"Support",`${nChk} / ${S.checks.length}`,"points vérifiés");
+  y=ry+RH;
+  /* grille */
+  section("Grille d'évaluation",7);
+  font("bold",6.6,FAINT);doc.text("CRITÈRE OBSERVÉ",M+2,y,{charSpace:0.25});doc.text("NIVEAU",X_LV,y,{charSpace:0.25});doc.text("SOURCE",R-1,y,{align:"right"});y+=4.2;
+  S.blocs.forEach((b,bi)=>{
+    need(14);const vals=b.items.map((_,ii)=>eff(bi+"-"+ii)).filter(v=>v!=null);
+    fill(b.added?AMB_S:BG);doc.rect(M,y-3.7,CW,5.6,"F");
+    font("bold",8.4,b.added?AMB:INK);doc.text(clean(b.t),M+2,y);
+    font("normal",7.4,SOFT);doc.text(clean(vals.length?`${Math.round(vals.reduce((a,c)=>a+c,0)/vals.length/6*20)}/20 · ${vals.length}/${b.items.length} notés`:`0/${b.items.length} noté`),R-1,y,{align:"right"});
+    y+=6;
+    b.items.forEach((it,ii)=>{const k=bi+"-"+ii,v=effR(k);font("normal",8.2);const Ls=doc.splitTextToSize(clean(it[0]),X_LV-M-8);need(Ls.length*3.6+1.4);
+      font("normal",8.2,INK);Ls.forEach((l,j)=>doc.text(l,M+2,y+j*3.6));
+      if(v!=null){const [bg,fg]=lvCol(v);pill(LEVELS[v],X_LV,y,bg,fg,7)}else{font("normal",7.2,FAINT);doc.text("non noté",X_LV,y)}
+      if(v!=null){font("normal",7,FAINT);doc.text(G.scores[k]!=null?"jury":"questionnaire",R-1,y,{align:"right"})}
+      y+=Ls.length*3.6+1.3;rule(M+2,y-2.4,R,y-2.4,[236,239,243]);y+=0.6});
+    y+=1.4});
+  /* questionnaire */
+  section("Réponses au questionnaire");
+  if(!ans.length)para("Aucune réponse cochée.",8.4,"italic",M,CW,FAINT);
+  const colW=(CW-6)/2-2,LH=3.1;
+  (QZ[G.school]||[]).forEach(sec=>{const its=sec.items.filter(q=>G.ans&&G.ans[q.id]!=null&&q.o[G.ans[q.id]]);if(!its.length)return;
+    need(10);font("bold",8.2,INK);doc.text(clean(sec.h),M,y);y+=4.4;
+    for(let i=0;i<its.length;i+=2){const pair=its.slice(i,i+2).map(q=>{font("bold",7.6);const lab=q.s+" : ",lw=W(lab);font("normal",7.6);return {lab,lw,Ls:doc.splitTextToSize(clean(q.o[G.ans[q.id]][0]),colW-lw)}});
+      const h=Math.max(...pair.map(p=>p.Ls.length));need(h*LH+0.8);
+      pair.forEach((p,j)=>{const x=M+3+j*(colW+4);font("bold",7.6,SOFT);doc.text(clean(p.lab),x,y);font("normal",7.6,INK);p.Ls.forEach((l,kk)=>doc.text(l,x+p.lw,y+kk*LH))});
+      y+=h*LH+0.8}
+    y+=2.2});
+  /* support */
+  section(G.school==="skema"?"CV projectif : conformité aux normes":"Préparation du support");
+  const half=Math.ceil(S.checks.length/2);
+  const ck=(c,i,x,yy,w)=>{doc.setDrawColor(...(G.checks[i]?GRN:FAINT));doc.setLineWidth(0.3);doc.roundedRect(x,yy-2.6,3,3,0.5,0.5,"S");if(G.checks[i]){doc.setDrawColor(...GRN);doc.setLineWidth(0.5);doc.line(x+0.6,yy-1.1,x+1.3,yy-0.4);doc.line(x+1.3,yy-0.4,x+2.5,yy-2)}font("normal",7.8,G.checks[i]?INK:SOFT);const Ls=doc.splitTextToSize(clean(c[0]+(c[1]?" (2027)":"")),w-6);Ls.forEach((l,j)=>doc.text(l,x+5,yy+j*3.3));return Ls.length};
+  for(let i=0;i<half;i++){font("normal",7.8);const hL=Math.max(doc.splitTextToSize(clean(S.checks[i][0]),colW-6).length,S.checks[i+half]?doc.splitTextToSize(clean(S.checks[i+half][0]),colW-6).length:1);need(hL*3.3+1.4);
+    ck(S.checks[i],i,M,y,colW);if(S.checks[i+half])ck(S.checks[i+half],i+half,M+colW+6,y,colW);y+=hL*3.3+1.4}
+  /* commentaires */
+  section("Commentaires",7);
+  const block=(t,txt)=>{need(10);font("bold",8.8,ACC);doc.text(clean(t),M,y);y+=4.4;
+    String(txt||"-").split("\n").forEach(ln=>{const s=ln.trim();if(!s)return;const bul=/^[–-]\s/.test(s);const body=bul?s.replace(/^[–-]\s*/,""):s;font("normal",8.8,INK);const Ls=doc.splitTextToSize(clean(body),CW-(bul?6:0));need(Ls.length*3.9);
+      if(bul){fill(ACC);doc.circle(M+2,y-1.15,0.6,"F")}font("normal",8.8,INK);Ls.forEach(l=>{doc.text(l,M+(bul?6:0),y);y+=3.9});y+=0.5});y+=3};
   block("Points forts",G.c.fort);block("Qualités à entretenir",G.c.ent);block("Domaines à développer",G.c.dev);block("Travers à gommer",G.c.gom);block("Appréciation justifiant l'évaluation",G.c.app);
-  const low=[];S.blocs.forEach((b,bi)=>b.items.forEach((it,ii)=>{const v=G.scores[bi+"-"+ii];if(v!=null&&v<=2)low.push(`${it[0]} : ${LEVELS[v]} (observé : ${it[1]})`)}));
-  if(low.length)block("Critères à retravailler en priorité",low.map(x=>"- "+x).join("\n"));
+  const low=[];S.blocs.forEach((b,bi)=>b.items.forEach((it,ii)=>{const v=effR(bi+"-"+ii);if(v!=null&&v<=2)low.push(`– ${it[0]} : ${LEVELS[v]} (à éviter : ${it[1]})`)}));
+  if(low.length)block("Critères à retravailler en priorité",low.join("\n"));
+  /* pied de page */
+  const np=doc.getNumberOfPages();for(let p=1;p<=np;p++){doc.setPage(p);rule(M,286,R,286);font("normal",6.8,FAINT);doc.text(clean(`${G.cand||"Candidat"} · Simulation d'oral ${S.name} · ${fmtDate(G.date)}`),M,290.2);doc.text(`${p} / ${np}`,R,290.2,{align:"right"})}
   return doc.output("blob");
 }
 function loadJsPdf(){return window.jspdf?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js";s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
